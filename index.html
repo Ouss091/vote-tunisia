@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>استفتاء تونس</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      background-color: #f5f5f5;
+      padding: 20px;
+    }
+    img {
+      max-width: 300px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+    }
+    .box {
+      background: white;
+      padding: 20px;
+      margin: auto;
+      max-width: 400px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    input[type="text"] {
+      width: 80%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .yes { background-color: #4CAF50; color: white; }
+    .no { background-color: #f44336; color: white; }
+    .hidden { display: none; }
+    #resultImage {
+      margin-top: 20px;
+    }
+    #stats {
+      margin-top: 20px;
+      background-color: #eee;
+      padding: 10px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Tunis_Bab_El_Bhar_2014.jpg/640px-Tunis_Bab_El_Bhar_2014.jpg" alt="تونس">
+    <h2>📅 هل تريد الذهاب إلى تونس يوم 16 أوت؟</h2>
+    <input type="text" id="usernameInput" placeholder="👤 أدخل اسمك (اختياري)">
+    <div id="voteSection">
+      <button class="yes" onclick="submitVote('نعم')">✅ نعم</button>
+      <button class="no" onclick="submitVote('لا')">❌ لا</button>
+    </div>
+    <p id="message"></p>
+    <div id="resultImage"></div>
+    <div id="stats" class="hidden">
+      <h3>📊 نتائج التصويت</h3>
+      <p>عدد المصوتين: <span id="totalVotes">0</span></p>
+      <p>وافقوا (نعم): <span id="yesVotes">0</span></p>
+      <p>رفضوا (لا): <span id="noVotes">0</span></p>
+    </div>
+  </div>
+
+  <script>
+    let voteCounts = JSON.parse(localStorage.getItem(\"voteCounts\") || '{\"yes\":0,\"no\":0}');
+    let userVotes = JSON.parse(localStorage.getItem(\"userVotes\") || \"[]\");
+
+    function updateStatsDisplay() {
+      document.getElementById(\"stats\").classList.remove(\"hidden\");
+      document.getElementById(\"totalVotes\").textContent = voteCounts.yes + voteCounts.no;
+      document.getElementById(\"yesVotes\").textContent = voteCounts.yes;
+      document.getElementById(\"noVotes\").textContent = voteCounts.no;
+    }
+
+    function submitVote(choice) {
+      const username = document.getElementById(\"usernameInput\").value.trim() || \"مستخدم مجهول\";
+      const messageEl = document.getElementById(\"message\");
+      const resultImageEl = document.getElementById(\"resultImage\");
+      resultImageEl.innerHTML = \"\";
+
+      if (userVotes.includes(username)) {
+        messageEl.textContent = \"لقد قمت بالتصويت مسبقًا\";
+        updateStatsDisplay();
+        return;
+      }
+
+      userVotes.push(username);
+      localStorage.setItem(\"userVotes\", JSON.stringify(userVotes));
+
+      if (choice === \"نعم\") {
+        voteCounts.yes++;
+      } else {
+        voteCounts.no++;
+      }
+      localStorage.setItem(\"voteCounts\", JSON.stringify(voteCounts));
+
+      messageEl.textContent = `✅ تم تسجيل تصويتك: ${choice}`;
+      document.getElementById(\"voteSection\").classList.add(\"hidden\");
+      updateStatsDisplay();
+
+      if (choice === \"نعم\") {
+        resultImageEl.innerHTML = `
+          <p>🎉 أحسنت! تم اختيارك لزيارة فندق Belle Vista</p>
+          <img src=\"https://cf.bstatic.com/xdata/images/hotel/max1024x768/456300516.jpg?k=dc220e441b1b29c36db352ed6faed0cc5eb5d26fe48ea1562b8b763dec9f472f&o=&hp=1\" alt=\"Belle Vista\">
+        `;
+      } else {
+        resultImageEl.innerHTML = `
+          <p>🏠 احلس في المنزل 😄</p>
+          <img src=\"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Home_Icon.svg/240px-Home_Icon.svg.png\" alt=\"المنزل\">
+        `;
+      }
+    }
+
+    if (userVotes.length > 0) {
+      updateStatsDisplay();
+    }
+  </script>
+</body>
+</html>
