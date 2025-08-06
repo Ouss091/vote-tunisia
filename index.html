@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html><html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <title>استفتاء تونس</title>
@@ -44,16 +43,18 @@
     #resultImage {
       margin-top: 20px;
     }
-    #stats {
+    #stats, #votersList {
       margin-top: 20px;
       background-color: #eee;
       padding: 10px;
       border-radius: 10px;
     }
+    ul { text-align: right; direction: rtl; }
   </style>
 </head>
 <body>
   <div class="box">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/c/ce/Flag_of_Tunisia.svg" alt="علم تونس">
     <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Tunis_Bab_El_Bhar_2014.jpg/640px-Tunis_Bab_El_Bhar_2014.jpg" alt="تونس">
     <h2>📅 هل تريد الذهاب إلى تونس يوم 16 أوت؟</h2>
     <input type="text" id="usernameInput" placeholder="👤 أدخل اسمك (اختياري)">
@@ -69,54 +70,70 @@
       <p>وافقوا (نعم): <span id="yesVotes">0</span></p>
       <p>رفضوا (لا): <span id="noVotes">0</span></p>
     </div>
-  </div>
-
-  <script>
-    let voteCounts = JSON.parse(localStorage.getItem(\"voteCounts\") || '{\"yes\":0,\"no\":0}');
-    let userVotes = JSON.parse(localStorage.getItem(\"userVotes\") || \"[]\");
+    <div id="votersList" class="hidden">
+      <h3>🧑‍🤝‍🧑 قائمة المصوتين:</h3>
+      <ul id="voters"></ul>
+    </div>
+  </div>  <script>
+    let voteCounts = JSON.parse(localStorage.getItem("voteCounts") || '{"yes":0,"no":0}');
+    let userVotes = JSON.parse(localStorage.getItem("userVotes") || "[]");
+    let voteDetails = JSON.parse(localStorage.getItem("voteDetails") || "[]");
 
     function updateStatsDisplay() {
-      document.getElementById(\"stats\").classList.remove(\"hidden\");
-      document.getElementById(\"totalVotes\").textContent = voteCounts.yes + voteCounts.no;
-      document.getElementById(\"yesVotes\").textContent = voteCounts.yes;
-      document.getElementById(\"noVotes\").textContent = voteCounts.no;
+      document.getElementById("stats").classList.remove("hidden");
+      document.getElementById("votersList").classList.remove("hidden");
+      document.getElementById("totalVotes").textContent = voteCounts.yes + voteCounts.no;
+      document.getElementById("yesVotes").textContent = voteCounts.yes;
+      document.getElementById("noVotes").textContent = voteCounts.no;
+
+      const votersUl = document.getElementById("voters");
+      votersUl.innerHTML = "";
+      voteDetails.forEach(vote => {
+        const li = document.createElement("li");
+        li.textContent = `${vote.name} – ${vote.choice}`;
+        votersUl.appendChild(li);
+      });
     }
 
     function submitVote(choice) {
-      const username = document.getElementById(\"usernameInput\").value.trim() || \"مستخدم مجهول\";
-      const messageEl = document.getElementById(\"message\");
-      const resultImageEl = document.getElementById(\"resultImage\");
-      resultImageEl.innerHTML = \"\";
+      const username = document.getElementById("usernameInput").value.trim() || "مستخدم مجهول";
+      const messageEl = document.getElementById("message");
+      const resultImageEl = document.getElementById("resultImage");
+      resultImageEl.innerHTML = "";
 
       if (userVotes.includes(username)) {
-        messageEl.textContent = \"لقد قمت بالتصويت مسبقًا\";
+        messageEl.textContent = "لقد قمت بالتصويت مسبقًا";
         updateStatsDisplay();
         return;
       }
 
       userVotes.push(username);
-      localStorage.setItem(\"userVotes\", JSON.stringify(userVotes));
+      localStorage.setItem("userVotes", JSON.stringify(userVotes));
+      voteDetails.push({ name: username, choice });
+      localStorage.setItem("voteDetails", JSON.stringify(voteDetails));
 
-      if (choice === \"نعم\") {
+      if (choice === "نعم") {
         voteCounts.yes++;
       } else {
         voteCounts.no++;
       }
-      localStorage.setItem(\"voteCounts\", JSON.stringify(voteCounts));
+      localStorage.setItem("voteCounts", JSON.stringify(voteCounts));
 
       messageEl.textContent = `✅ تم تسجيل تصويتك: ${choice}`;
-      document.getElementById(\"voteSection\").classList.add(\"hidden\");
+      document.getElementById("voteSection").classList.add("hidden");
       updateStatsDisplay();
 
-      if (choice === \"نعم\") {
+      if (choice === "نعم") {
         resultImageEl.innerHTML = `
           <p>🎉 أحسنت! تم اختيارك لزيارة فندق Belle Vista</p>
-          <img src=\"https://cf.bstatic.com/xdata/images/hotel/max1024x768/456300516.jpg?k=dc220e441b1b29c36db352ed6faed0cc5eb5d26fe48ea1562b8b763dec9f472f&o=&hp=1\" alt=\"Belle Vista\">
+          <img src="https://cf.bstatic.com/xdata/images/hotel/max1024x768/456300516.jpg?k=dc220e441b1b29c36db352ed6faed0cc5eb5d26fe48ea1562b8b763dec9f472f&o=&hp=1" alt="Belle Vista">
+          <p style="font-weight: bold; color: green;">شكراً لك! ستزور معنا تونس فندق Belle Vista 🌴</p>
         `;
       } else {
         resultImageEl.innerHTML = `
           <p>🏠 احلس في المنزل 😄</p>
-          <img src=\"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Home_Icon.svg/240px-Home_Icon.svg.png\" alt=\"المنزل\">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Home_Icon.svg/240px-Home_Icon.svg.png" alt="المنزل">
+          <p style="font-weight: bold; color: red;">ربما في فرصة قادمة! 👋</p>
         `;
       }
     }
@@ -124,6 +141,5 @@
     if (userVotes.length > 0) {
       updateStatsDisplay();
     }
-  </script>
-</body>
+  </script></body>
 </html>
